@@ -1,0 +1,25 @@
+name: Shaxmat yangiliklari
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/workflows/yangilik.yml']
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: yangilik
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: |
+          git clone -q --depth 1 https://github.com/$GITHUB_REPOSITORY r
+          node -e "const f=require('fs'),h=f.readFileSync('r/index.html','utf8');f.writeFileSync('y.mjs',h.split('id=\"feedjob\">')[1].split('</scr'+'ipt>')[0])"
+          node y.mjs
+          cd out
+          git init -q -b feed
+          git add feed.json
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm yangilik
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" feed
